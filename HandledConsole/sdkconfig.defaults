@@ -13,3 +13,12 @@ CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 # CONFIG_ESP_CONSOLE_UART_DEFAULT is not set
 CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# LVGL v8.4 (Kconfig-based; 16-bit color is the default, resolution is set
+# at runtime in ui_core.c). Bump the heap and add a larger title font.
+CONFIG_LV_MEM_SIZE_KILOBYTES=64
+CONFIG_LV_FONT_MONTSERRAT_20=y
+# Built-in 16px CJK font for Chinese labels.
+CONFIG_LV_FONT_SIMSUN_16_CJK=y
+# Don't compile LVGL's bundled examples (speeds up builds).
+CONFIG_LV_BUILD_EXAMPLES=n
