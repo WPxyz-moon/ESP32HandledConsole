@@ -1,0 +1,26 @@
+idf_component_register(
+    SRCS
+        "src/game_app.c"
+        "src/game_ui.c"
+        "src/game_font8x8.c"
+        "src/game_input.c"
+        "src/game_video.c"
+        "src/game_audio.c"
+        "src/game_save.c"
+        "src/game_settings.c"
+        "src/rom_browser.c"
+    INCLUDE_DIRS "include"
+    REQUIRES
+        emu
+        bsp_board
+        bsp_display
+        bsp_input
+        bsp_audio
+        bsp_storage
+        bsp_power
+        svc_settings
+        svc_ota
+        svc_system
+        svc_fw_role
+        esp_timer
+)
