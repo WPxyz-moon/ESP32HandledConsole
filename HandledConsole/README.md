@@ -42,6 +42,38 @@ Stage 0 只验证：
 LCD_DC/LCD_BL，不能再用来打日志。驱动接口与验收见
 [06-驱动层设计](../docs/06-驱动层设计.md)。
 
+## 游戏固件（阶段 2）
+
+`game/` 已从 Stage 0 骨架接入公共 BSP，并加入第一版游戏框架：
+
+```text
+game/components/
+├── game_core/       ROM 浏览器、UI、输入、视频、音频、存档、设置、状态机
+└── emu/             模拟器门面 + emu_stub 占位后端
+```
+
+- 启动时初始化 NVS、显示、按键、音频、SD、电源；
+- 从 `/sdcard/roms/nes` 扫描 ROM，方向键选择、A 加载、B 重扫、START 退出；
+- `emu_stub` 生成测试画面，用于在 nofrendo 接入前验证显示/输入/刷屏链路；
+- 长按 START 暂停，`START+B` 1.5s 退出并切回 factory；
+- 音量/亮度存 `game.*` NVS key。
+
+设计与文件职责见 [08-游戏固件设计](../docs/08-游戏固件设计.md) 和
+[软件层级图](../docs/软件层级图.svg)。
+
+构建与烧录：
+
+```powershell
+cd HandledConsole/game
+idf.py set-target esp32s3
+idf.py build
+
+# 先烧 factory，再按 ota_0 偏移写 game.bin
+cd ..
+idf.py -p COM3 flash
+python -m esptool --chip esp32s3 -p COM3 -b 921600 write_flash 0x410000 game/build/game.bin
+```
+
 ## VS Code
 
 用 VS Code **直接打开 `HandledConsole` 文件夹**作为工作区，不要打开仓库根目录。
