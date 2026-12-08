@@ -13,3 +13,11 @@ CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 # CONFIG_ESP_CONSOLE_UART_DEFAULT is not set
 CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# LVGL v8.4 (Kconfig-based; resolution is set at runtime in ui_core.c).
+# The AI screen shows Chinese subtitles, so pull in the built-in 16px CJK
+# font. Bump the LVGL heap to match the factory firmware.
+CONFIG_LV_MEM_SIZE_KILOBYTES=64
+CONFIG_LV_FONT_SIMSUN_16_CJK=y
+# Don't compile LVGL's bundled examples (speeds up builds).
+CONFIG_LV_BUILD_EXAMPLES=n

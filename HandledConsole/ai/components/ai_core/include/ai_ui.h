@@ -4,6 +4,9 @@
 #include <stdint.h>
 
 #include "esp_err.h"
+#include "lvgl.h"
+
+#include "ai_pet.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,10 +51,13 @@ void ai_ui_set_wifi(ai_wifi_state_t st);
 void ai_ui_set_ai(ai_svc_state_t st);
 void ai_ui_set_recording(bool on);
 
-/* Subtitles (two lines, fixed "User:"/"Pet:" prefixes in P0). */
+/* Subtitles (two lines, fixed "用户："/"宠物：" prefixes). */
 void ai_ui_set_user_text(const char *text);
 void ai_ui_set_pet_text(const char *text);
 void ai_ui_append_pet_text(const char *text);
+
+/* Pet expression (rendered by ai_pet). */
+void ai_ui_set_pet_expr(ai_pet_expr_t expr);
 
 /* Transient overlay / volume feedback. */
 void ai_ui_show_activation(const char *code);

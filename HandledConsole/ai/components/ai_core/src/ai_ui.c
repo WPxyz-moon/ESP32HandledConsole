@@ -1,5 +1,6 @@
 #include "ai_ui.h"
 
+#include "ai_pet.h"
 #include "lvgl.h"
 #include "esp_log.h"
 
@@ -7,6 +8,10 @@
 #include <string.h>
 
 #define TAG "ai_ui"
+
+/* Built-in 16px CJK font (CONFIG_LV_FONT_SIMSUN_16_CJK). It also carries
+ * ASCII, so it is used for every label on this screen. */
+#define AI_FONT (&lv_font_simsun_16_cjk)
 
 /* Dark palette (docs/09 §5.2 / §13.5). */
 #define C_BG         lv_color_hex(0x101418)
@@ -21,6 +26,11 @@
 
 #define DOT_SIZE       12
 #define SUBTITLE_BUF   128
+#define SUBTITLE_W     216
+#define SUBTITLE_MAX_CP 10   /* body codepoints after the 3-codepoint prefix */
+#define PET_CX         120
+#define PET_CY         132
+#define PET_R          60
 #define OVERLAY_ERR_MS 3000
 
 static lv_obj_t *s_screen;
@@ -41,7 +51,49 @@ static lv_timer_t *s_overlay_timer;
 static ai_wifi_state_t s_wifi = AI_WIFI_OFFLINE;
 static ai_svc_state_t s_ai = AI_SVC_IDLE;
 
-static char s_pet_buf[SUBTITLE_BUF];
+static char s_pet_buf[SUBTITLE_BUF];    /* body only, without the prefix */
+static char s_user_buf[SUBTITLE_BUF];
+
+/* ---- UTF-8 helpers ---------------------------------------------------- */
+
+static size_t utf8_cp_count(const char *s)
+{
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        if ((*p & 0xC0) != 0x80) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* Advance cps codepoints, always landing on a codepoint boundary. */
+static const char *utf8_skip_cp(const char *s, size_t cps)
+{
+    while (cps-- > 0 && *s != '\0') {
+        s++;
+        while (*s != '\0' && ((unsigned char)*s & 0xC0) == 0x80) {
+            s++;
+        }
+    }
+    return s;
+}
+
+/* Render "prefix + body". When the body exceeds max_cp codepoints, keep the
+ * tail (most recent text) and prefix it with an ellipsis, per docs/09 §5.2. */
+static void set_subtitle(lv_obj_t *lbl, const char *prefix, const char *text,
+                         size_t max_cp)
+{
+    size_t total = utf8_cp_count(text);
+    const char *shown = text;
+
+    if (total > max_cp) {
+        shown = utf8_skip_cp(text, total - (max_cp - 1));
+        lv_label_set_text_fmt(lbl, "%s…%s", prefix, shown);
+    } else {
+        lv_label_set_text_fmt(lbl, "%s%s", prefix, text);
+    }
+}
 
 static lv_color_t wifi_color(ai_wifi_state_t st)
 {
@@ -144,54 +196,45 @@ esp_err_t ai_ui_init(void)
     /* ---- status row: Wi-Fi / AI / REC ---- */
     s_dot_wifi = make_dot(s_screen, C_GREY);
     lv_obj_align(s_dot_wifi, LV_ALIGN_TOP_LEFT, 16, 10);
-    lv_obj_t *lbl = make_label(s_screen, C_TEXT, &lv_font_montserrat_14);
+    lv_obj_t *lbl = make_label(s_screen, C_TEXT, AI_FONT);
     lv_label_set_text(lbl, "Wi-Fi");
     lv_obj_align(lbl, LV_ALIGN_TOP_LEFT, 34, 8);
 
     s_dot_ai = make_dot(s_screen, C_GREY);
     lv_obj_align(s_dot_ai, LV_ALIGN_TOP_LEFT, 108, 10);
-    lbl = make_label(s_screen, C_TEXT, &lv_font_montserrat_14);
+    lbl = make_label(s_screen, C_TEXT, AI_FONT);
     lv_label_set_text(lbl, "AI");
     lv_obj_align(lbl, LV_ALIGN_TOP_LEFT, 126, 8);
 
     s_dot_rec = make_dot(s_screen, C_GREY);
     lv_obj_align(s_dot_rec, LV_ALIGN_TOP_LEFT, 176, 10);
-    lbl = make_label(s_screen, C_TEXT, &lv_font_montserrat_14);
+    lbl = make_label(s_screen, C_TEXT, AI_FONT);
     lv_label_set_text(lbl, "REC");
     lv_obj_align(lbl, LV_ALIGN_TOP_LEFT, 194, 8);
 
-    /* ---- pet placeholder (circle + two eyes; replaced in P1) ---- */
-    lv_obj_t *pet = lv_obj_create(s_screen);
-    lv_obj_set_size(pet, 120, 120);
-    lv_obj_set_style_radius(pet, 60, 0);
-    lv_obj_set_style_bg_color(pet, C_ACCENT, 0);
-    lv_obj_set_style_bg_opa(pet, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(pet, 0, 0);
-    lv_obj_set_style_pad_all(pet, 0, 0);
-    lv_obj_align(pet, LV_ALIGN_TOP_MID, 0, 60);
-    lv_obj_clear_flag(pet, LV_OBJ_FLAG_SCROLLABLE);
-
-    lv_obj_t *eye = make_dot(pet, C_ON_ACCENT);
-    lv_obj_set_pos(eye, 34, 50);
-    eye = make_dot(pet, C_ON_ACCENT);
-    lv_obj_set_pos(eye, 72, 50);
+    /* ---- programmatic pet (docs/09 §6 / §10.2) ---- */
+    esp_err_t err = ai_pet_init(s_screen, PET_CX, PET_CY, PET_R);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "pet init failed: %s", esp_err_to_name(err));
+        return err;
+    }
 
     /* ---- subtitles ---- */
-    s_label_user = make_label(s_screen, C_ACCENT, &lv_font_montserrat_14);
-    lv_label_set_long_mode(s_label_user, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_label_user, 216);
-    lv_label_set_text(s_label_user, "User: ");
-    lv_obj_align(s_label_user, LV_ALIGN_TOP_LEFT, 12, 200);
+    s_label_user = make_label(s_screen, C_ACCENT, AI_FONT);
+    lv_label_set_long_mode(s_label_user, LV_LABEL_LONG_CLIP);
+    lv_obj_set_width(s_label_user, SUBTITLE_W);
+    lv_label_set_text(s_label_user, "用户：");
+    lv_obj_align(s_label_user, LV_ALIGN_TOP_LEFT, 12, 198);
 
-    s_label_pet = make_label(s_screen, C_ON_ACCENT, &lv_font_montserrat_14);
-    lv_label_set_long_mode(s_label_pet, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_label_pet, 216);
-    lv_label_set_text(s_label_pet, "Pet: ");
+    s_label_pet = make_label(s_screen, C_ON_ACCENT, AI_FONT);
+    lv_label_set_long_mode(s_label_pet, LV_LABEL_LONG_CLIP);
+    lv_obj_set_width(s_label_pet, SUBTITLE_W);
+    lv_label_set_text(s_label_pet, "宠物：");
     lv_obj_align(s_label_pet, LV_ALIGN_TOP_LEFT, 12, 222);
 
     /* ---- operation hint ---- */
-    lv_obj_t *hint = make_label(s_screen, C_GREY, &lv_font_montserrat_14);
-    lv_label_set_text(hint, "Hold A: talk   B: stop");
+    lv_obj_t *hint = make_label(s_screen, C_GREY, AI_FONT);
+    lv_label_set_text(hint, "长按 A 说话   B 打断");
     lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -6);
 
     /* ---- overlay (hidden) ---- */
@@ -206,7 +249,7 @@ esp_err_t ai_ui_init(void)
     lv_obj_center(s_overlay);
     lv_obj_add_flag(s_overlay, LV_OBJ_FLAG_HIDDEN);
 
-    s_overlay_label = make_label(s_overlay, C_TEXT, &lv_font_montserrat_14);
+    s_overlay_label = make_label(s_overlay, C_TEXT, AI_FONT);
     lv_label_set_long_mode(s_overlay_label, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(s_overlay_label, 176);
     lv_obj_center(s_overlay_label);
@@ -257,13 +300,14 @@ void ai_ui_set_recording(bool on)
 
 void ai_ui_set_user_text(const char *text)
 {
-    lv_label_set_text_fmt(s_label_user, "User: %s", text ? text : "");
+    snprintf(s_user_buf, sizeof(s_user_buf), "%s", text ? text : "");
+    set_subtitle(s_label_user, "用户：", s_user_buf, SUBTITLE_MAX_CP);
 }
 
 void ai_ui_set_pet_text(const char *text)
 {
-    snprintf(s_pet_buf, sizeof(s_pet_buf), "Pet: %s", text ? text : "");
-    lv_label_set_text(s_label_pet, s_pet_buf);
+    snprintf(s_pet_buf, sizeof(s_pet_buf), "%s", text ? text : "");
+    set_subtitle(s_label_pet, "宠物：", s_pet_buf, SUBTITLE_MAX_CP);
 }
 
 void ai_ui_append_pet_text(const char *text)
@@ -272,16 +316,21 @@ void ai_ui_append_pet_text(const char *text)
         return;
     }
     size_t n = strlen(s_pet_buf);
-    if (n < sizeof(s_pet_buf)) {
+    if (n < sizeof(s_pet_buf) - 1) {
         snprintf(s_pet_buf + n, sizeof(s_pet_buf) - n, "%s", text);
     }
-    lv_label_set_text(s_label_pet, s_pet_buf);
+    set_subtitle(s_label_pet, "宠物：", s_pet_buf, SUBTITLE_MAX_CP);
+}
+
+void ai_ui_set_pet_expr(ai_pet_expr_t expr)
+{
+    ai_pet_set_expr(expr);
 }
 
 void ai_ui_show_activation(const char *code)
 {
     char buf[64];
-    snprintf(buf, sizeof(buf), "Activation code\n%s", code ? code : "");
+    snprintf(buf, sizeof(buf), "激活码\n%s", code ? code : "");
     overlay_show(buf, 0);   /* stays until ai_ui_hide_overlay() */
 }
 

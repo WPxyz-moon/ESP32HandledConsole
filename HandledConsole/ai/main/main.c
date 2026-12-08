@@ -140,9 +140,9 @@ void app_main(void)
     /* Reflect initial network state on the single screen. */
     ai_ui_set_wifi(wifi_state_from_net(net_service_state()));
     if (net_service_state() == NET_STATE_IDLE) {
-        ai_ui_set_pet_text("Offline: provision Wi-Fi in main menu");
+        ai_ui_set_pet_text("未连接 Wi-Fi，请回主系统配网");
     } else {
-        ai_ui_set_pet_text("Connecting...");
+        ai_ui_set_pet_text("连接中…");
     }
 
     app_event_t event = { .type = EVT_SYS_BOOT };
