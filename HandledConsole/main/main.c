@@ -1,9 +1,17 @@
 #include "app_ops.h"
 #include "bsp_board.h"
+#include "bsp_display.h"
+#include "bsp_input.h"
+#include "bsp_storage.h"
 #include "event_bus.h"
 #include "fw_role.h"
 #include "ota_manager.h"
+#include "settings.h"
 #include "system.h"
+#include "ui_core.h"
+#include "ui_launcher.h"
+#include "ui_settings.h"
+#include "ui_theme.h"
 
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -14,7 +22,7 @@
 
 #define TAG          "factory"
 #define NEXT_TARGET  FW_ROLE_GAME
-#define AUTO_SWITCH  1
+#define AUTO_SWITCH  0
 
 static esp_err_t skeleton_init(app_t *app)
 {
@@ -64,6 +72,12 @@ void app_main(void)
     /* Must be first: the backlight is pulled up by hardware until we drive it low. */
     ESP_ERROR_CHECK(bsp_board_early_init());
 
+    /* Persisted settings: brightness + theme (NVS). */
+    ESP_ERROR_CHECK(bsp_storage_nvs_init());
+    ESP_ERROR_CHECK(settings_init());
+    ui_theme_init();
+    ui_settings_load();
+
     ESP_LOGI(TAG, "==== %s boot ====", bsp_board_name());
     ESP_LOGI(TAG, "role compiled=%s running=%s",
              fw_role_name(fw_role_compiled()),
@@ -85,6 +99,13 @@ void app_main(void)
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "event post failed: %s", esp_err_to_name(err));
     }
+
+    /* ---- UI bring-up: display + input + LVGL, then backlight on ---- */
+    ESP_ERROR_CHECK(bsp_display_init());
+    ESP_ERROR_CHECK(bsp_input_init(NULL, NULL));
+    ESP_ERROR_CHECK(ui_init());
+    ui_launcher_create();
+    ESP_ERROR_CHECK(bsp_display_set_backlight(ui_brightness_get()));
 
     ESP_ERROR_CHECK(app_manager_start(&skeleton_app));
 
