@@ -14,6 +14,9 @@ dependencies.lock
 # Local output
 output/
 
+# Archives
+*.zip
+
 # OS
 .DS_Store
 Thumbs.db
