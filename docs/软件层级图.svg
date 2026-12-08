@@ -45,11 +45,11 @@
 <text x="1346.0" y="354" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">game_settings.c</text>
 <text x="1346.0" y="375" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">NVS 配置</text>
 <rect x="860" y="455" width="300" height="72" rx="9" ry="9" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
-<text x="1010.0" y="479" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">emu_stub.c（当前）</text>
-<text x="1010.0" y="500" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">测试画面 / 校验 iNES</text>
+<text x="1010.0" y="479" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">emu_stub.c（回归）</text>
+<text x="1010.0" y="500" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">测试画面 / 不参与默认构建</text>
 <rect x="1180" y="455" width="250" height="72" rx="9" ry="9" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
-<text x="1305.0" y="479" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">emu_nofrendo.c</text>
-<text x="1305.0" y="500" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">后续：nofrendo OSD</text>
+<text x="1305.0" y="479" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">emu_nofrendo.c（默认）</text>
+<text x="1305.0" y="500" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">nofrendo 核心 / 视频 / 音频 / SRAM</text>
 <rect x="115" y="600" width="200" height="70" rx="9" ry="9" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
 <text x="215.0" y="624" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="12" font-weight="bold" fill="#7e22ce" text-anchor="middle">bsp_board.c</text>
 <text x="215.0" y="645" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="9" font-weight="normal" fill="#475569" text-anchor="middle">启动顺序</text>

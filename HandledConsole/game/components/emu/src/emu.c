@@ -5,8 +5,13 @@
 static const char *TAG = "emu";
 
 extern const emu_backend_t emu_stub_backend;
+extern const emu_backend_t emu_nofrendo_backend;
 
+#if CONFIG_EMU_BACKEND_STUB
 static const emu_backend_t *s_backend = &emu_stub_backend;
+#else
+static const emu_backend_t *s_backend = &emu_nofrendo_backend;
+#endif
 
 esp_err_t emu_init(const char *rom_path)
 {
