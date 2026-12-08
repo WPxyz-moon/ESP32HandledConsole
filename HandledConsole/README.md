@@ -7,7 +7,7 @@ HandledConsole/
   CMakeLists.txt     # factory 主系统工程
   main/              # factory 应用入口
   components/        # bsp_* 驱动、svc_fw_role、svc_event、svc_ota、
-                     # svc_system、svc_settings、app_core
+                     # svc_system、svc_settings、svc_net、app_core
   game/              # 游戏系统（ota_0）
   ai/                # AI 系统（ota_1）
   partitions.csv     # 16MB 分区表
@@ -41,6 +41,20 @@ Stage 0 只验证：
 控制台固定使用 **USB Serial/JTAG（GPIO19/20）**。UART0 的 GPIO43/44 是
 LCD_DC/LCD_BL，不能再用来打日志。驱动接口与验收见
 [06-驱动层设计](../docs/06-驱动层设计.md)。
+
+## 网络服务（阶段 1.5）
+
+`components/svc_net` 是公共接口层，负责 Wi-Fi STA、退避重连、SNTP 与 SoftAP
+配网：
+
+- 热点名 `ESP32-Handheld-XXXX`，配置页 `http://192.168.4.1`；
+- 凭据写 `hcfg` 的 `net.ssid` / `net.pass`，Wi-Fi 驱动使用 `WIFI_STORAGE_RAM`；
+- 状态通过 `EVT_NET` 上报，应用层调用 `net_service_*`，不直接包含 `esp_wifi.h`；
+- 配网 5 分钟无操作自动结束；连接超时 15 秒，失败按 1/2/4/…/30 秒退避。
+
+AI 固件已在 `app_main` 中调用 `net_service_init()` / `net_service_start()`，
+初始化失败时继续离线运行。接口与契约见
+[07-共用层与契约](../docs/07-共用层与契约.md)。
 
 ## 游戏固件（阶段 2）
 
