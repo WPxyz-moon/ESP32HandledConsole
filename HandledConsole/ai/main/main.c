@@ -1,5 +1,8 @@
+#include "ai_ui.h"
 #include "app_ops.h"
 #include "bsp_board.h"
+#include "bsp_display.h"
+#include "bsp_input.h"
 #include "bsp_storage.h"
 #include "event_bus.h"
 #include "fw_role.h"
@@ -7,6 +10,7 @@
 #include "ota_manager.h"
 #include "settings.h"
 #include "system.h"
+#include "ui_core.h"
 
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -62,11 +66,26 @@ static void on_boot_event(const app_event_t *ev, void *ctx)
              ev->type, (unsigned)ev->timestamp_ms);
 }
 
+static ai_wifi_state_t wifi_state_from_net(net_state_t st)
+{
+    switch (st) {
+    case NET_STATE_CONNECTED:
+    case NET_STATE_ONLINE:
+        return AI_WIFI_ONLINE;
+    case NET_STATE_CONNECTING:
+    case NET_STATE_PROVISIONING:
+        return AI_WIFI_CONNECTING;
+    default:
+        return AI_WIFI_OFFLINE;
+    }
+}
+
 static void on_net_event(const app_event_t *ev, void *ctx)
 {
     (void)ctx;
     ESP_LOGI(TAG, "net state=%u code=%d",
              (unsigned)ev->u.net.state, ev->u.net.code);
+    ai_ui_set_wifi(wifi_state_from_net((net_state_t)ev->u.net.state));
 }
 
 void app_main(void)
@@ -95,6 +114,16 @@ void app_main(void)
     ESP_ERROR_CHECK(event_bus_subscribe(EVT_SYS_BOOT, on_boot_event, NULL));
     ESP_ERROR_CHECK(event_bus_subscribe(EVT_NET, on_net_event, NULL));
 
+    /* ---- UI bring-up (display + input + LVGL) before network, docs/09 §4 ---- */
+    ESP_ERROR_CHECK(bsp_display_init());
+    ESP_ERROR_CHECK(bsp_input_init(NULL, NULL));
+    ESP_ERROR_CHECK(ui_init());
+    ESP_ERROR_CHECK(ai_ui_init());
+
+    uint8_t brightness = 70;
+    settings_get_u8("ui.brightness", &brightness);   /* best effort */
+    ESP_ERROR_CHECK(bsp_display_set_backlight(brightness));
+
     /* The AI firmware only calls the shared network interface. */
     esp_err_t net_err = net_service_init();
     if (net_err == ESP_OK) {
@@ -106,6 +135,14 @@ void app_main(void)
         }
     } else {
         ESP_LOGW(TAG, "net init failed: %s", esp_err_to_name(net_err));
+    }
+
+    /* Reflect initial network state on the single screen. */
+    ai_ui_set_wifi(wifi_state_from_net(net_service_state()));
+    if (net_service_state() == NET_STATE_IDLE) {
+        ai_ui_set_pet_text("Offline: provision Wi-Fi in main menu");
+    } else {
+        ai_ui_set_pet_text("Connecting...");
     }
 
     app_event_t event = { .type = EVT_SYS_BOOT };
