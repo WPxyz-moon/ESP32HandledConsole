@@ -1,0 +1,14 @@
+menu "Emulator backend"
+
+    choice EMU_BACKEND
+        prompt "NES emulator backend"
+        default EMU_BACKEND_NOFRENDO
+
+        config EMU_BACKEND_NOFRENDO
+            bool "nofrendo (real NES emulation)"
+
+        config EMU_BACKEND_STUB
+            bool "stub (test pattern, no emulation)"
+    endchoice
+
+endmenu

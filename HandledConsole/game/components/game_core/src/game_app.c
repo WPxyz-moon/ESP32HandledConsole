@@ -260,6 +260,16 @@ esp_err_t game_app_run(void)
             continue;
         }
 
+        /* Continue a battery-backed SRAM save if one exists. */
+        char sram_path[256];
+        if (game_save_sram_path(rom_path, sram_path, sizeof(sram_path)) == ESP_OK) {
+            esp_err_t load_err = emu_load_sram(sram_path);
+            if (load_err != ESP_OK && load_err != ESP_ERR_NOT_FOUND &&
+                load_err != ESP_ERR_NOT_SUPPORTED) {
+                ESP_LOGW(TAG, "SRAM load failed: %s", esp_err_to_name(load_err));
+            }
+        }
+
         game_settings_set_last_rom(rom_path);
         game_audio_beep(880, 60);
 

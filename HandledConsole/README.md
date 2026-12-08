@@ -49,14 +49,16 @@ LCD_DC/LCD_BL，不能再用来打日志。驱动接口与验收见
 ```text
 game/components/
 ├── game_core/       ROM 浏览器、UI、输入、视频、音频、存档、设置、状态机
-└── emu/             模拟器门面 + emu_stub 占位后端
+└── emu/             模拟器门面 + nofrendo 默认后端 + stub 回归后端
 ```
 
 - 启动时初始化 NVS、显示、按键、音频、SD、电源；
 - 从 `/sdcard/roms/nes` 扫描 ROM，方向键选择、A 加载、B 重扫、START 退出；
-- `emu_stub` 生成测试画面，用于在 nofrendo 接入前验证显示/输入/刷屏链路；
+- **默认使用 nofrendo** 运行真实 NES 游戏，输出 240×240 画面和 44.1kHz 音频；
 - 长按 START 暂停，`START+B` 1.5s 退出并切回 factory；
-- 音量/亮度存 `game.*` NVS key。
+- 电池 SRAM 存档到 `/sdcard/saves/nes/<rom>.sav`，加载 ROM 时自动恢复；
+- `emu_stub` 保留为回归后端，可用 `CONFIG_EMU_BACKEND_STUB` 切换；
+- 音量/亮度存 `game.*` NVS key；即时存档暂未实现。
 
 设计与文件职责见 [08-游戏固件设计](../docs/08-游戏固件设计.md) 和
 [软件层级图](../docs/软件层级图.svg)。
