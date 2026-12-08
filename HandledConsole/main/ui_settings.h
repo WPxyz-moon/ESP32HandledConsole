@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/* Create and show the settings screen (backlight brightness). */
+/* Settings menu: network / audio / display / system. */
 void ui_settings_show(void);
 
 /* Load persisted brightness from NVS (call once after settings_init). */

@@ -23,6 +23,21 @@ void ui_screen_load(lv_obj_t *scr);
 /* Create a button filled with the current theme accent + white label. */
 lv_obj_t *ui_btn_create(lv_obj_t *parent, const char *text);
 
+/* Page title at the top of the content area (below the status bar). */
+lv_obj_t *ui_title_create(lv_obj_t *parent, const char *text);
+
+/* Transparent scrollable flex column for menu items. */
+lv_obj_t *ui_list_create(lv_obj_t *parent, lv_coord_t y, lv_coord_t h);
+
+/* Add a button to the list + focus group and keep it scrolled into view. */
+void ui_list_add(lv_obj_t *list, lv_obj_t *btn);
+
+/* Focus handler: scroll the focused object into view (keypad navigation). */
+void ui_on_focus_scroll(lv_event_t *e);
+
+/* Status bar height; page content starts below this. */
+#define UI_STATUS_BAR_H 24
+
 #ifdef __cplusplus
 }
 #endif

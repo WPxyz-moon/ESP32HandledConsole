@@ -5,9 +5,11 @@
 #include "bsp_storage.h"
 #include "event_bus.h"
 #include "fw_role.h"
+#include "net_service.h"
 #include "ota_manager.h"
 #include "settings.h"
 #include "system.h"
+#include "ui_audio.h"
 #include "ui_core.h"
 #include "ui_launcher.h"
 #include "ui_settings.h"
@@ -67,16 +69,27 @@ static void on_boot_event(const app_event_t *ev, void *ctx)
              ev->type, (unsigned)ev->timestamp_ms);
 }
 
+static void on_net_event(const app_event_t *ev, void *ctx)
+{
+    (void)ctx;
+    ESP_LOGI(TAG, "net state=%u code=%d",
+             (unsigned)ev->u.net.state, ev->u.net.code);
+}
+
 void app_main(void)
 {
     /* Must be first: the backlight is pulled up by hardware until we drive it low. */
     ESP_ERROR_CHECK(bsp_board_early_init());
 
-    /* Persisted settings: brightness + theme (NVS). */
+    /* Persisted settings: brightness + theme + volume (NVS). */
     ESP_ERROR_CHECK(bsp_storage_nvs_init());
     ESP_ERROR_CHECK(settings_init());
     ui_theme_init();
     ui_settings_load();
+    ui_audio_load();
+
+    /* Assets + SD card. A missing card is non-fatal. */
+    bsp_storage_init();
 
     ESP_LOGI(TAG, "==== %s boot ====", bsp_board_name());
     ESP_LOGI(TAG, "role compiled=%s running=%s",
@@ -93,6 +106,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(event_bus_init());
     ESP_ERROR_CHECK(event_bus_subscribe(EVT_SYS_BOOT, on_boot_event, NULL));
+    ESP_ERROR_CHECK(event_bus_subscribe(EVT_NET, on_net_event, NULL));
 
     app_event_t event = { .type = EVT_SYS_BOOT };
     esp_err_t err = event_bus_post(&event, pdMS_TO_TICKS(100));
@@ -106,6 +120,20 @@ void app_main(void)
     ESP_ERROR_CHECK(ui_init());
     ui_launcher_create();
     ESP_ERROR_CHECK(bsp_display_set_backlight(ui_brightness_get()));
+
+    /* ---- Network (docs/09 §13.1): provisioning + game download live here.
+     * Start it after the screen is ready so EVT_NET never races the UI. ---- */
+    esp_err_t net_err = net_service_init();
+    if (net_err == ESP_OK) {
+        net_err = net_service_start();
+        if (net_err == ESP_ERR_NOT_FOUND) {
+            ESP_LOGI(TAG, "no Wi-Fi credentials yet (provision from settings)");
+        } else if (net_err != ESP_OK) {
+            ESP_LOGW(TAG, "net start failed: %s", esp_err_to_name(net_err));
+        }
+    } else {
+        ESP_LOGW(TAG, "net init failed: %s", esp_err_to_name(net_err));
+    }
 
     ESP_ERROR_CHECK(app_manager_start(&skeleton_app));
 

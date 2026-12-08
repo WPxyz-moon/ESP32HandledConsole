@@ -1,8 +1,9 @@
 #include "ui_theme_select.h"
 
-#include "ui_theme.h"
+#include "ui_display.h"
 #include "ui_nav.h"
-#include "ui_settings.h"
+#include "ui_status_bar.h"
+#include "ui_theme.h"
 
 #include "esp_log.h"
 
@@ -24,14 +25,14 @@ static void on_key(lv_event_t *e)
         ui_theme_set(ui_theme_next(ui_theme_get()));
         ui_theme_select_show();
     } else if (key == LV_KEY_ESC) {
-        ui_settings_show();
+        ui_display_show();
     }
 }
 
 static void on_back(lv_event_t *e)
 {
     (void)e;
-    ui_settings_show();
+    ui_display_show();
 }
 
 void ui_theme_select_show(void)
@@ -39,11 +40,8 @@ void ui_theme_select_show(void)
     lv_obj_t *scr = ui_screen_new();
     lv_obj_add_event_cb(scr, on_key, LV_EVENT_KEY, NULL);
 
-    lv_obj_t *title = lv_label_create(scr);
-    lv_label_set_text(title, "主题");
-    lv_obj_set_style_text_font(title, UI_FONT_CN, 0);
-    lv_obj_set_style_text_color(title, ui_theme_text(), 0);
-    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 18);
+    ui_status_bar_create(scr);
+    ui_title_create(scr, "主题");
 
     /* Accent preview card */
     lv_obj_t *card = lv_obj_create(scr);
@@ -51,14 +49,14 @@ void ui_theme_select_show(void)
     lv_obj_set_style_bg_color(card, ui_theme_accent(), 0);
     lv_obj_set_style_border_color(card, ui_theme_text(), 0);
     lv_obj_set_style_border_width(card, 3, 0);
-    lv_obj_align(card, LV_ALIGN_CENTER, 0, -30);
+    lv_obj_align(card, LV_ALIGN_CENTER, 0, -20);
 
     lv_obj_t *name = lv_label_create(scr);
     lv_label_set_text_fmt(name, "%s  %d/%d", ui_theme_name(ui_theme_get()),
                           ui_theme_get() + 1, UI_THEME_COUNT);
     lv_obj_set_style_text_font(name, UI_FONT_CN, 0);
     lv_obj_set_style_text_color(name, ui_theme_text(), 0);
-    lv_obj_align(name, LV_ALIGN_CENTER, 0, 60);
+    lv_obj_align(name, LV_ALIGN_CENTER, 0, 66);
 
     lv_obj_t *hint = lv_label_create(scr);
     lv_label_set_text(hint, "<- -> 切换   B 返回");
