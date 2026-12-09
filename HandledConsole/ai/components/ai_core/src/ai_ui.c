@@ -2,6 +2,7 @@
 
 #include "ai_pet.h"
 #include "lvgl.h"
+#include "ui_core.h"
 #include "esp_log.h"
 
 #include <stdio.h>
@@ -189,6 +190,7 @@ static void overlay_show(const char *text, uint32_t autohide_ms)
 
 esp_err_t ai_ui_init(void)
 {
+    ui_lock();
     s_screen = lv_scr_act();
     lv_obj_set_style_bg_color(s_screen, C_BG, 0);
     lv_obj_set_style_bg_opa(s_screen, LV_OPA_COVER, 0);
@@ -216,6 +218,7 @@ esp_err_t ai_ui_init(void)
     esp_err_t err = ai_pet_init(s_screen, PET_CX, PET_CY, PET_R);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "pet init failed: %s", esp_err_to_name(err));
+        ui_unlock();
         return err;
     }
 
@@ -278,36 +281,47 @@ esp_err_t ai_ui_init(void)
     s_blink_timer = lv_timer_create(blink_cb, 250, NULL);
 
     ESP_LOGI(TAG, "single screen ready");
+    ui_unlock();
     return ESP_OK;
 }
 
 void ai_ui_set_wifi(ai_wifi_state_t st)
 {
+    ui_lock();
     s_wifi = st;
     set_dot(s_dot_wifi, wifi_color(st));
+    ui_unlock();
 }
 
 void ai_ui_set_ai(ai_svc_state_t st)
 {
+    ui_lock();
     s_ai = st;
     set_dot(s_dot_ai, ai_color(st));
+    ui_unlock();
 }
 
 void ai_ui_set_recording(bool on)
 {
+    ui_lock();
     set_dot(s_dot_rec, on ? C_RED : C_GREY);
+    ui_unlock();
 }
 
 void ai_ui_set_user_text(const char *text)
 {
+    ui_lock();
     snprintf(s_user_buf, sizeof(s_user_buf), "%s", text ? text : "");
     set_subtitle(s_label_user, "用户：", s_user_buf, SUBTITLE_MAX_CP);
+    ui_unlock();
 }
 
 void ai_ui_set_pet_text(const char *text)
 {
+    ui_lock();
     snprintf(s_pet_buf, sizeof(s_pet_buf), "%s", text ? text : "");
     set_subtitle(s_label_pet, "宠物：", s_pet_buf, SUBTITLE_MAX_CP);
+    ui_unlock();
 }
 
 void ai_ui_append_pet_text(const char *text)
@@ -315,28 +329,36 @@ void ai_ui_append_pet_text(const char *text)
     if (text == NULL) {
         return;
     }
+    ui_lock();
     size_t n = strlen(s_pet_buf);
     if (n < sizeof(s_pet_buf) - 1) {
         snprintf(s_pet_buf + n, sizeof(s_pet_buf) - n, "%s", text);
     }
     set_subtitle(s_label_pet, "宠物：", s_pet_buf, SUBTITLE_MAX_CP);
+    ui_unlock();
 }
 
 void ai_ui_set_pet_expr(ai_pet_expr_t expr)
 {
+    ui_lock();
     ai_pet_set_expr(expr);
+    ui_unlock();
 }
 
 void ai_ui_show_activation(const char *code)
 {
     char buf[64];
+    ui_lock();
     snprintf(buf, sizeof(buf), "激活码\n%s", code ? code : "");
     overlay_show(buf, 0);   /* stays until ai_ui_hide_overlay() */
+    ui_unlock();
 }
 
 void ai_ui_show_error(const char *msg)
 {
+    ui_lock();
     overlay_show(msg, OVERLAY_ERR_MS);
+    ui_unlock();
 }
 
 void ai_ui_show_volume(uint8_t percent)
@@ -344,6 +366,7 @@ void ai_ui_show_volume(uint8_t percent)
     if (percent > 100) {
         percent = 100;
     }
+    ui_lock();
     lv_obj_set_size(s_vol_fill, (lv_coord_t)(240 * percent / 100), 6);
     lv_obj_clear_flag(s_vol_bar, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s_vol_bar);
@@ -353,13 +376,16 @@ void ai_ui_show_volume(uint8_t percent)
         s_vol_timer = NULL;
     }
     s_vol_timer = lv_timer_create(vol_hide_cb, 1500, NULL);
+    ui_unlock();
 }
 
 void ai_ui_hide_overlay(void)
 {
+    ui_lock();
     lv_obj_add_flag(s_overlay, LV_OBJ_FLAG_HIDDEN);
     if (s_overlay_timer) {
         lv_timer_del(s_overlay_timer);
         s_overlay_timer = NULL;
     }
+    ui_unlock();
 }

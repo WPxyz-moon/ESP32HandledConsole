@@ -1,5 +1,32 @@
 idf_component_register(
-    SRCS "src/ai_ui.c" "src/ai_pet.c"
+    SRCS
+        "src/ai_app.c"
+        "src/ai_ui.c"
+        "src/ai_pet.c"
+        "src/ai_voice.c"
+        "src/ai_opus.c"
+        "src/ai_settings.c"
     INCLUDE_DIRS "include"
-    REQUIRES lvgl
+    REQUIRES
+        bsp_board
+        bsp_display
+        bsp_input
+        bsp_imu
+        bsp_audio
+        bsp_storage
+        bsp_power
+        ui_core
+        lvgl
+        svc_settings
+        svc_event
+        svc_ota
+        svc_system
+        svc_fw_role
+        svc_net
+        ai_provider
+        espressif__esp_audio_codec
+        freertos
+        esp_timer
+        json
+        heap
 )
