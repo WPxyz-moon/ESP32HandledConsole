@@ -77,6 +77,29 @@ game/components/
 设计与文件职责见 [08-游戏固件设计](../docs/08-游戏固件设计.md) 和
 [软件层级图](../docs/软件层级图.svg)。
 
+### AI 固件（阶段 3）
+
+`ai/` 已实现单屏宠物、字幕、PTT 语音与 IMU 互动：
+
+- 程序化星芒宠物（8 种表情）、两行字幕、Wi-Fi/会话状态；
+- 官方 XiaoZhi OTA 激活 + `wss` 握手 + Opus 编解码；
+- A 短按/长按、B 打断、UP/DOWN 音量、`START+B` 返回 factory；
+- 冻结配置在 `ai/components/ai_provider/include/ai_config.h`。
+
+**烧录前必填**：`AI_XIAOZHI_OTA_URL`、`AI_DEVICE_BOARD`。
+
+调试 Wi-Fi 可填 `AI_WIFI_SSID/PASS`；正式由主系统 UI 配网。
+
+**DeepSeek Key 配在 XiaoZhi 控制台 agent，不在固件里。**
+
+```powershell
+cd HandledConsole/ai
+idf.py build
+python -m esptool --chip esp32s3 -p COM3 -b 921600 write_flash 0x810000 build/ai.bin
+```
+
+详见 [ai/README.md](ai/README.md) 与 [09-AI固件设计](../docs/09-AI固件设计.md)。
+
 构建与烧录：
 
 ```powershell
@@ -154,15 +177,13 @@ I (xxx) ai: ==== ESP32-S3 Handheld Rev.A boot ====
 ...
 ```
 
-## 关闭自动切换
+## 固件切换
 
-Stage 0 默认每 3 秒切到下一个固件，用于验证 OTA 切换。正式开发时把各工程 `main/main.c` 里的：
+- **factory**：Launcher 选择“游戏 / AI 助手” → `esp_ota_set_boot_partition()` + 重启；
+- **AI**：`START+B` 按住 1.5s → 保存宠物状态 → 切回 factory；
+- **game**：长按 START 打开暂停菜单，选择退出 → 切回 factory。
 
-```c
-#define AUTO_SWITCH 1
-```
-
-改成 `0`。
+`ai/` 已移除 Stage 0 的 `AUTO_SWITCH` 自动跳转；`factory` / `game` 仍按各自菜单切换。
 
 ## 注意
 

@@ -7,6 +7,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 
 #define TAG "ui_core"
@@ -24,6 +25,21 @@ static lv_indev_t *s_indev;
 static lv_color_t *s_buf1;
 static lv_color_t *s_buf2;
 static esp_timer_handle_t s_tick_timer;
+static SemaphoreHandle_t s_lock;
+
+void ui_lock(void)
+{
+    if (s_lock != NULL) {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+    }
+}
+
+void ui_unlock(void)
+{
+    if (s_lock != NULL) {
+        xSemaphoreGive(s_lock);
+    }
+}
 
 /* Flush is synchronous (blocks until DMA done) and does the ST7789 byte swap
  * internally, so LVGL buffers stay little-endian RGB565. */
@@ -79,13 +95,23 @@ static void lvgl_task(void *arg)
 {
     (void)arg;
     while (true) {
+        ui_lock();
         uint32_t delay = lv_timer_handler();
+        ui_unlock();
         vTaskDelay(pdMS_TO_TICKS(delay > 0 ? delay : 5));
     }
 }
 
 esp_err_t ui_init(void)
 {
+    if (s_lock == NULL) {
+        s_lock = xSemaphoreCreateMutex();
+        if (s_lock == NULL) {
+            ESP_LOGE(TAG, "lock create failed");
+            return ESP_ERR_NO_MEM;
+        }
+    }
+
     lv_init();
 
     size_t px = (size_t)bsp_display_width() * UI_BUF_LINES;

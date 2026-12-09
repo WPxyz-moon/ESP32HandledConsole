@@ -22,6 +22,14 @@ esp_err_t ui_init(void);
 lv_disp_t *ui_display(void);
 lv_indev_t *ui_indev(void);
 
+/*
+ * Cross-task LVGL access. Take the lock before touching LVGL objects from a
+ * non-LVGL task (e.g. creating the initial screen in app_main). The LVGL task
+ * itself holds the same lock while running lv_timer_handler().
+ */
+void ui_lock(void);
+void ui_unlock(void);
+
 #ifdef __cplusplus
 }
 #endif
