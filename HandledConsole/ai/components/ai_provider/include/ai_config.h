@@ -19,10 +19,13 @@
  */
 
 /* ===== Official XiaoZhi (fill these) ===== */
-#define AI_XIAOZHI_OTA_URL      ""   /* e.g. "https://api.tenclass.net/xiaozhi/ota/" */
+#define AI_XIAOZHI_OTA_URL      "https://api.tenclass.net/xiaozhi/ota/"
 #define AI_XIAOZHI_WS_URL       ""   /* fallback wss://... when OTA is not used */
 #define AI_XIAOZHI_TOKEN        ""   /* fallback Bearer token (official: from OTA) */
-#define AI_DEVICE_BOARD         ""   /* board type required by the console */
+/* Identity sent to the official OTA endpoint. The physical board is still
+ * configured by board_config.h; this value only selects the service-side
+ * board profile. Custom/self-hosted servers may use a different stable type. */
+#define AI_DEVICE_BOARD         "bread-compact-wifi"
 #define AI_DEVICE_NAME          "ESP32-S3 Handheld"
 
 /* Reserved for a future device-direct DeepSeek text path. */
