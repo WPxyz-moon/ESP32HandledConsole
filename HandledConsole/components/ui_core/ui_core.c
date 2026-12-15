@@ -14,7 +14,7 @@
 
 /* Two partial draw buffers in internal RAM (docs/06 §6.2 / §7). */
 #define UI_BUF_LINES  40
-#define UI_TASK_STACK 8192
+#define UI_TASK_STACK 12288
 #define UI_TASK_PRIO  4
 
 static lv_disp_draw_buf_t s_draw_buf;
