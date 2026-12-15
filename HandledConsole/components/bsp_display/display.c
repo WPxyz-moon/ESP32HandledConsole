@@ -1,6 +1,10 @@
 #include "bsp_display.h"
 #include "board_config.h"
 
+#ifdef BSP_DISPLAY_ILI9341
+#include "esp_lcd_ili9341.h"
+#endif
+
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "driver/spi_master.h"
@@ -104,17 +108,28 @@ static esp_err_t panel_init(void)
 
     esp_lcd_panel_dev_config_t panel_config = {
         .reset_gpio_num = BSP_LCD_RST,
+#ifdef BSP_DISPLAY_ILI9341
+        /* Wokwi ILI9341 model matches the official BGR configuration. */
+        .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+#else
         .rgb_ele_order = BSP_LCD_RGB_ORDER_BGR
             ? LCD_RGB_ELEMENT_ORDER_BGR
             : LCD_RGB_ELEMENT_ORDER_RGB,
+#endif
         .bits_per_pixel = 16,
     };
+#ifdef BSP_DISPLAY_ILI9341
+    ESP_RETURN_ON_ERROR(esp_lcd_new_panel_ili9341(s_io, &panel_config, &s_panel),
+                        TAG, "ILI9341 panel");
+#else
     ESP_RETURN_ON_ERROR(esp_lcd_new_panel_st7789(s_io, &panel_config, &s_panel),
                         TAG, "ST7789 panel");
+#endif
 
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
 
+#ifndef BSP_DISPLAY_ILI9341
 #if BSP_LCD_INVERT_COLOR
     ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel, true), TAG, "invert");
 #endif
@@ -125,6 +140,7 @@ static esp_err_t panel_init(void)
                         TAG, "mirror");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, 0, BSP_LCD_Y_OFFSET),
                         TAG, "y gap");
+#endif
     return esp_lcd_panel_disp_on_off(s_panel, true);
 }
 
@@ -190,7 +206,13 @@ esp_err_t bsp_display_init(void)
 
     s_bounce_index = 0;
     s_inited = true;
-    ESP_LOGI(TAG, "ST7789 %dx%d ready", BSP_DISPLAY_WIDTH, BSP_DISPLAY_HEIGHT);
+    ESP_LOGI(TAG, "%s %dx%d ready",
+#ifdef BSP_DISPLAY_ILI9341
+             "ILI9341",
+#else
+             "ST7789",
+#endif
+             BSP_DISPLAY_WIDTH, BSP_DISPLAY_HEIGHT);
     return ESP_OK;
 }
 
