@@ -57,7 +57,24 @@ static void prov_task(void *arg)
                 if (g_ai_prov.cbs && g_ai_prov.cbs->on_activation) {
                     g_ai_prov.cbs->on_activation(activation, "请在 XiaoZhi 控制台激活", g_ai_prov.ctx);
                 }
-                vTaskDelay(pdMS_TO_TICKS(5000));
+                /* Official v2.6.0: poll the dedicated activation endpoint
+                 * after showing the code. Servers with only the simplified
+                 * flow answer 404, and we fall back to re-querying OTA on
+                 * the next iteration until a websocket config is returned. */
+                for (int i = 0; i < 20 && !s_stop; i++) {
+                    vTaskDelay(pdMS_TO_TICKS(3000));
+                    if (s_stop) {
+                        break;
+                    }
+                    int status = ai_ota_activate();
+                    if (status == 200) {
+                        break;  /* bound: re-query OTA to fetch websocket config */
+                    }
+                    if (status == 404 || status < 0) {
+                        break;  /* endpoint unsupported/unreachable: use re-OTA */
+                    }
+                    /* 202 pending (or other): keep polling */
+                }
                 continue;
             }
             if (err != ESP_OK || ws_url[0] == '\0') {

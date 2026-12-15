@@ -26,6 +26,7 @@ extern ai_prov_ctx_t g_ai_prov;
 esp_err_t ai_ota_fetch(char *ws_url, size_t ws_url_cap,
                        char *token, size_t token_cap,
                        char *activation, size_t activation_cap);
+int ai_ota_activate(void);
 
 /* ai_ws.c */
 esp_err_t ai_ws_start(const char *url, const char *token, bool tls_skip);

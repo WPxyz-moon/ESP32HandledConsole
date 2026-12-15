@@ -94,6 +94,8 @@ esp_err_t ai_ota_fetch(char *ws_url, size_t ws_url_cap,
     esp_http_client_set_header(client, "Content-Type", "application/json");
     esp_http_client_set_header(client, "Device-Id", g_ai_prov.mac);
     esp_http_client_set_header(client, "Client-Id", g_ai_prov.client_id);
+    esp_http_client_set_header(client, "User-Agent", AI_DEVICE_NAME "/" AI_APP_VERSION);
+    esp_http_client_set_header(client, "Activation-Version", "1");
     esp_http_client_set_post_field(client, body_json, (int)strlen(body_json));
 
     esp_err_t err = esp_http_client_perform(client);
@@ -134,4 +136,66 @@ esp_err_t ai_ota_fetch(char *ws_url, size_t ws_url_cap,
         return ESP_ERR_NOT_FOUND;
     }
     return ESP_OK;
+}
+
+/*
+ * Official XiaoZhi v2.6.0 activation polling endpoint.
+ *
+ *   POST {ota_url}activate     Activation-Version: 1     body {}
+ *
+ *   200 = device bound -> caller must re-query OTA for the websocket config
+ *   202 = still waiting for the user to enter the code in the console
+ *
+ * Servers that only implement the simplified flow (e.g. self-hosted
+ * xiaozhi-esp32-server) answer 404; the caller then falls back to simply
+ * re-querying the OTA endpoint until a websocket config comes back.
+ *
+ * Returns the HTTP status, or -1 on transport error / missing config.
+ */
+int ai_ota_activate(void)
+{
+    char url[256];
+    size_t n;
+
+    if (g_ai_prov.ota_url[0] == '\0') {
+        return -1;
+    }
+
+    n = strlen(g_ai_prov.ota_url);
+    if (g_ai_prov.ota_url[n - 1] == '/') {
+        snprintf(url, sizeof(url), "%sactivate", g_ai_prov.ota_url);
+    } else {
+        snprintf(url, sizeof(url), "%s/activate", g_ai_prov.ota_url);
+    }
+
+    esp_http_client_config_t cfg = {
+        .url = url,
+        .method = HTTP_METHOD_POST,
+        .timeout_ms = AI_OTA_TIMEOUT_MS,
+        .skip_cert_common_name_check = g_ai_prov.tls_skip,
+        .crt_bundle_attach = g_ai_prov.tls_skip ? NULL : esp_crt_bundle_attach,
+        .buffer_size = 1024,
+    };
+
+    esp_http_client_handle_t client = esp_http_client_init(&cfg);
+    if (client == NULL) {
+        return -1;
+    }
+
+    esp_http_client_set_header(client, "Content-Type", "application/json");
+    esp_http_client_set_header(client, "Device-Id", g_ai_prov.mac);
+    esp_http_client_set_header(client, "Client-Id", g_ai_prov.client_id);
+    esp_http_client_set_header(client, "Activation-Version", "1");
+    esp_http_client_set_post_field(client, "{}", 2);
+
+    esp_err_t err = esp_http_client_perform(client);
+    int status = esp_http_client_get_status_code(client);
+    esp_http_client_cleanup(client);
+
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "activate request failed: %s", esp_err_to_name(err));
+        return -1;
+    }
+    ESP_LOGI(TAG, "activate HTTP status %d", status);
+    return status;
 }

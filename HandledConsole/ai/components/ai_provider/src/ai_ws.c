@@ -86,12 +86,30 @@ esp_err_t ai_ws_start(const char *url, const char *token, bool tls_skip)
     }
     xEventGroupClearBits(s_events, WS_CONNECTED_BIT);
 
-    snprintf(s_headers, sizeof(s_headers),
-             "Authorization: Bearer %s\r\n"
-             "Device-Id: %s\r\n"
-             "Client-Id: %s\r\n"
-             "Protocol-Version: 1\r\n",
-             token != NULL ? token : "", g_ai_prov.mac, g_ai_prov.client_id);
+    /* Per XiaoZhi protocol: only add the "Bearer " prefix for a non-empty
+     * token that has no scheme yet (i.e. contains no space). An empty token
+     * means no Authorization header at all. */
+    if (token != NULL && token[0] != '\0' && strchr(token, ' ') == NULL) {
+        snprintf(s_headers, sizeof(s_headers),
+                 "Authorization: Bearer %s\r\n"
+                 "Device-Id: %s\r\n"
+                 "Client-Id: %s\r\n"
+                 "Protocol-Version: 1\r\n",
+                 token, g_ai_prov.mac, g_ai_prov.client_id);
+    } else if (token != NULL && token[0] != '\0') {
+        snprintf(s_headers, sizeof(s_headers),
+                 "Authorization: %s\r\n"
+                 "Device-Id: %s\r\n"
+                 "Client-Id: %s\r\n"
+                 "Protocol-Version: 1\r\n",
+                 token, g_ai_prov.mac, g_ai_prov.client_id);
+    } else {
+        snprintf(s_headers, sizeof(s_headers),
+                 "Device-Id: %s\r\n"
+                 "Client-Id: %s\r\n"
+                 "Protocol-Version: 1\r\n",
+                 g_ai_prov.mac, g_ai_prov.client_id);
+    }
 
     esp_websocket_client_config_t cfg = {
         .uri = url,
