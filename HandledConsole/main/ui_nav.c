@@ -26,7 +26,13 @@ void ui_screen_load(lv_obj_t *scr)
     lv_obj_t *old = lv_scr_act();
     if (old != scr) {
         lv_scr_load(scr);
-        lv_obj_del(old);
+        /* Navigation is triggered from LVGL event callbacks (button clicks,
+         * key handling). Deleting the old screen synchronously invalidates the
+         * current event target / group focus mid-callback and can corrupt
+         * LVGL's object lists. Delete it on the next timer pass instead. */
+        if (old != NULL) {
+            lv_obj_del_async(old);
+        }
     }
 }
 
