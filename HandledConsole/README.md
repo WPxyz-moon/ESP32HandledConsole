@@ -133,15 +133,20 @@ cmake -S D:\Develop\Porjects\ESP32HandledConsole ...
 Wokwi for VS Code 运行 factory 固件并显示 240×280 UI：
 
 1. 用 VS Code 打开 `HandledConsole` 文件夹；
-2. 先执行 `idf.py build`，确保 `build/factory.elf` 和 `build/flasher_args.json` 存在；
-3. 打开 `diagram.json`，点 Wokwi 的 **Start Simulator**（或命令面板执行
+2. 先按正常流程配置过 `esp32s3` 构建（存在 `sdkconfig`）；
+3. 构建 Wokwi 仿真固件（使用 ILI9341 驱动，输出到独立目录 `build-wokwi/`）：
+   ```powershell
+   idf.py -B build-wokwi -D WOKWI_SIM=1 build
+   ```
+4. 打开 `diagram.json`，点 Wokwi 的 **Start Simulator**（或命令面板执行
    `Wokwi: Start Simulator`）；
-4. 用图中的 8 个按键操作：`CTRL` 切换焦点，`A` 确认，方向键调节滑块/主题，
+5. 用图中的 8 个按键操作：`CTRL` 切换焦点，`A` 确认，方向键调节滑块/主题，
    `B` 在主题页返回。
 
 限制：
 
-- Wokwi 没有 ST7789 模型，这里用 `wokwi-ili9341` 代替，可能有 20px 偏移或颜色差异；
+- Wokwi 没有 ST7789 模型，仿真构建通过 `WOKWI_SIM=1` 改用 `esp_lcd_ili9341`
+  驱动 `wokwi-ili9341`；真实硬件仍用 `idf.py build` 生成 ST7789 版本；
 - `wokwi.toml` 只加载 factory 镜像，**不要在 Wokwi 里点“游戏 / AI 助手”切换分区**；
 - Wi-Fi 配网、I2S 音频、IMU、BLE 不能真实验证，仅适合查看 UI/按键导航；
 - 芯片配置使用 USB Serial/JTAG（与工程 `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG` 一致）。

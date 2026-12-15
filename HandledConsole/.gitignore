@@ -1,4 +1,5 @@
 build/
+build-wokwi/
 sdkconfig
 sdkconfig.old
 managed_components/
