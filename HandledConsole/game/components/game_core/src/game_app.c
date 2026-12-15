@@ -56,7 +56,7 @@ static void show_message(const char *title, const char *line, uint32_t hold_ms)
     if (line != NULL) {
         game_ui_text_center(110, line, c_fg(), c_bg(), 1);
     }
-    game_ui_text_center(240, "PRESS A / B / START", c_dim(), c_bg(), 1);
+    game_ui_text_center(220, "PRESS A / B / START", c_dim(), c_bg(), 1);
     game_ui_present();
     wait_for_key(hold_ms);
 }
@@ -106,7 +106,7 @@ static pause_action_t pause_menu(const char *rom_path)
             game_ui_text(36, y, options[i], fg, bg, 1);
         }
 
-        game_ui_text_center(260, "UP/DOWN  A:SELECT", c_dim(), c_bg(), 1);
+        game_ui_text_center(220, "UP/DOWN  A:SELECT", c_dim(), c_bg(), 1);
         game_ui_present();
 
         game_input_update();

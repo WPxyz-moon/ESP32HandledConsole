@@ -61,7 +61,7 @@ void ui_launcher_create(void)
     lv_obj_set_style_text_color(title, ui_theme_accent(), 0);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, UI_STATUS_BAR_H + 8);
 
-    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 44, 180);
+    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 44, 140);
     add_menu_item(list, "游戏", "game");
     add_menu_item(list, "AI 助手", "ai");
     add_menu_item(list, "设置", "settings");

@@ -86,7 +86,7 @@ void ui_system_show(void)
     lv_label_set_long_mode(info_lbl, LV_LABEL_LONG_WRAP);
     lv_obj_align(info_lbl, LV_ALIGN_TOP_LEFT, 22, UI_STATUS_BAR_H + 38);
 
-    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 104, 140);
+    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 104, 110);
 
     lv_obj_t *dl = ui_btn_create(list, "游戏下载");
     lv_obj_set_size(dl, 200, 34);

@@ -15,7 +15,7 @@
 #define ROM_MAX      64
 #define ROM_NAME_MAX 128
 #define ROM_PATH_MAX 256
-#define ROM_VISIBLE  10
+#define ROM_VISIBLE  9
 
 typedef struct {
     char name[ROM_NAME_MAX];
@@ -132,9 +132,9 @@ static void draw_list(int selected, int top)
         }
     }
 
-    game_ui_text(6, 256, "UP/DOWN  A:LOAD  B:RESCAN", color_dim(), color_bg(),
+    game_ui_text(6, 220, "UP/DOWN  A:LOAD  B:RESCAN", color_dim(), color_bg(),
                  1);
-    game_ui_text(6, 268, "START:EXIT TO FACTORY", color_dim(), color_bg(), 1);
+    game_ui_text(6, 230, "START:EXIT TO FACTORY", color_dim(), color_bg(), 1);
 }
 
 rom_browser_result_t rom_browser_run(char *selected_path, size_t path_len)

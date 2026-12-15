@@ -118,7 +118,11 @@ void app_main(void)
     ESP_ERROR_CHECK(bsp_display_init());
     ESP_ERROR_CHECK(bsp_input_init(NULL, NULL));
     ESP_ERROR_CHECK(ui_init());
+    /* ui_init starts the LVGL task; any UI call from app_main must take the
+     * same lock as lv_timer_handler. */
+    ui_lock();
     ui_launcher_create();
+    ui_unlock();
     ESP_ERROR_CHECK(bsp_display_set_backlight(ui_brightness_get()));
 
     /* ---- Network (docs/09 §13.1): provisioning + game download live here.

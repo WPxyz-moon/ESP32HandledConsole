@@ -30,8 +30,8 @@
 #define SUBTITLE_W     216
 #define SUBTITLE_MAX_CP 10   /* body codepoints after the 3-codepoint prefix */
 #define PET_CX         120
-#define PET_CY         132
-#define PET_R          60
+#define PET_CY         120
+#define PET_R          54
 #define OVERLAY_ERR_MS 3000
 
 static lv_obj_t *s_screen;
@@ -227,18 +227,18 @@ esp_err_t ai_ui_init(void)
     lv_label_set_long_mode(s_label_user, LV_LABEL_LONG_CLIP);
     lv_obj_set_width(s_label_user, SUBTITLE_W);
     lv_label_set_text(s_label_user, "用户：");
-    lv_obj_align(s_label_user, LV_ALIGN_TOP_LEFT, 12, 198);
+    lv_obj_align(s_label_user, LV_ALIGN_TOP_LEFT, 12, 178);
 
     s_label_pet = make_label(s_screen, C_ON_ACCENT, AI_FONT);
     lv_label_set_long_mode(s_label_pet, LV_LABEL_LONG_CLIP);
     lv_obj_set_width(s_label_pet, SUBTITLE_W);
     lv_label_set_text(s_label_pet, "宠物：");
-    lv_obj_align(s_label_pet, LV_ALIGN_TOP_LEFT, 12, 222);
+    lv_obj_align(s_label_pet, LV_ALIGN_TOP_LEFT, 12, 202);
 
     /* ---- operation hint ---- */
     lv_obj_t *hint = make_label(s_screen, C_GREY, AI_FONT);
     lv_label_set_text(hint, "长按 A 说话   B 打断");
-    lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -6);
+    lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -2);
 
     /* ---- overlay (hidden) ---- */
     s_overlay = lv_obj_create(s_screen);
