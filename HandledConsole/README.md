@@ -27,7 +27,7 @@ Stage 0 只验证：
 | 组件 | 内容 |
 |---|---|
 | `bsp_board` | 早期初始化 + 完整 bring-up 顺序：NVS、屏、键、IMU、音频、存储、电源 |
-| `bsp_display` | ST7789 240×280、SPI2 DMA、背光 LEDC、初始化重试 3 次 |
+| `bsp_display` | ST7789 240×240、SPI2 DMA、背光 LEDC、初始化重试 3 次 |
 | `bsp_input` | 8 键中断 + 20 ms 消抖 + 长按 + 100 ms 重复 |
 | `bsp_imu` | LSM6DS3TR-C I2C 轮询；连续 3 次失败复位 I2C |
 | `bsp_audio` | I2S0 麦克风 + I2S1 功放、环形缓冲、音量/采样率 |
@@ -130,7 +130,7 @@ cmake -S D:\Develop\Porjects\ESP32HandledConsole ...
 ## Wokwi 仿真屏幕（无物理屏幕时）
 
 工程目录已提供 [wokwi.toml](wokwi.toml) 和 [diagram.json](diagram.json)，可用
-Wokwi for VS Code 运行 factory 固件并显示 240×280 UI：
+Wokwi for VS Code 运行 factory 固件并显示 240×240 UI：
 
 1. 用 VS Code 打开 `HandledConsole` 文件夹；
 2. 先按正常流程配置过 `esp32s3` 构建（存在 `sdkconfig`）；

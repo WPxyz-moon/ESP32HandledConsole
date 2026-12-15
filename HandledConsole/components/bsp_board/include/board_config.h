@@ -1,7 +1,7 @@
 #pragma once
 
 /*
- * Board: ESP32-S3-WROOM-1U-N16R8 + ST7789 240x280 + 8 keys
+ * Board: ESP32-S3-WROOM-1U-N16R8 + ST7789 240x240 + 8 keys
  *
  * Pin map source (authoritative):
  *   Gerber_PCB1_2026-10-27/FlyingProbeTesting.json
@@ -21,8 +21,10 @@
 #define BSP_LCD_RST        13
 #define BSP_LCD_BL         44
 #define BSP_LCD_WIDTH      240
-#define BSP_LCD_HEIGHT     280
-#define BSP_LCD_Y_OFFSET   20
+#define BSP_LCD_HEIGHT     240
+/* 240x240 visible window inside the ST7789's 240x320 GRAM. If the panel is
+ * top-aligned instead of centered, change this to 0. */
+#define BSP_LCD_Y_OFFSET   80
 
 /* microSD - SPI3, no card-detect signal */
 #define BSP_SD_CS          38

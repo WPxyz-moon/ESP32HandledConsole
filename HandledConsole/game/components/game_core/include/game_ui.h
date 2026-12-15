@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 #define GAME_UI_WIDTH  240
-#define GAME_UI_HEIGHT 280
+#define GAME_UI_HEIGHT 240
 
 uint16_t game_ui_rgb565(uint8_t r, uint8_t g, uint8_t b);
 

@@ -89,7 +89,7 @@ void ui_input_show(const char *title, const char *initial, uint32_t max_len,
     s_ta = ta;
 
     lv_obj_t *kb = lv_keyboard_create(scr);
-    lv_obj_set_size(kb, 240, 150);
+    lv_obj_set_size(kb, 240, 136);
     lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
     lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_LOWER);
     lv_keyboard_set_textarea(kb, ta);

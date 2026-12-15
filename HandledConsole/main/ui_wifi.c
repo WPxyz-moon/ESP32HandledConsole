@@ -203,7 +203,7 @@ void ui_wifi_show(void)
     lv_label_set_long_mode(pg->detail_lbl, LV_LABEL_LONG_WRAP);
     lv_obj_align(pg->detail_lbl, LV_ALIGN_TOP_LEFT, 22, UI_STATUS_BAR_H + 62);
 
-    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 108, 140);
+    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 108, 106);
 
     pg->prov_btn = ui_btn_create(list, "开始配网");
     lv_obj_set_size(pg->prov_btn, 200, 34);

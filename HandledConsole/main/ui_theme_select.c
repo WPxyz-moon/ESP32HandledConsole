@@ -92,28 +92,28 @@ void ui_theme_select_show(void)
 
     /* Accent preview card */
     s_card = lv_obj_create(scr);
-    lv_obj_set_size(s_card, 160, 100);
+    lv_obj_set_size(s_card, 160, 80);
     lv_obj_set_style_bg_color(s_card, ui_theme_accent(), 0);
     lv_obj_set_style_border_color(s_card, ui_theme_text(), 0);
     lv_obj_set_style_border_width(s_card, 3, 0);
-    lv_obj_align(s_card, LV_ALIGN_CENTER, 0, -20);
+    lv_obj_align(s_card, LV_ALIGN_CENTER, 0, -30);
 
     s_name = lv_label_create(scr);
     lv_label_set_text_fmt(s_name, "%s  %d/%d", ui_theme_name(ui_theme_get()),
                           ui_theme_get() + 1, UI_THEME_COUNT);
     lv_obj_set_style_text_font(s_name, UI_FONT_CN, 0);
     lv_obj_set_style_text_color(s_name, ui_theme_text(), 0);
-    lv_obj_align(s_name, LV_ALIGN_CENTER, 0, 66);
+    lv_obj_align(s_name, LV_ALIGN_CENTER, 0, 35);
 
     s_hint = lv_label_create(scr);
     lv_label_set_text(s_hint, "<- -> 切换   B 返回");
     lv_obj_set_style_text_font(s_hint, UI_FONT_CN, 0);
     lv_obj_set_style_text_color(s_hint, ui_theme_text(), 0);
-    lv_obj_align(s_hint, LV_ALIGN_BOTTOM_MID, 0, -60);
+    lv_obj_align(s_hint, LV_ALIGN_BOTTOM_MID, 0, -45);
 
     s_back = ui_btn_create(scr, "返回");
-    lv_obj_set_size(s_back, 140, 44);
-    lv_obj_align(s_back, LV_ALIGN_BOTTOM_MID, 0, -12);
+    lv_obj_set_size(s_back, 140, 34);
+    lv_obj_align(s_back, LV_ALIGN_BOTTOM_MID, 0, -8);
     lv_obj_add_event_cb(s_back, on_back, LV_EVENT_CLICKED, NULL);
 
     /* A focusable object so key events reach the screen handler. */

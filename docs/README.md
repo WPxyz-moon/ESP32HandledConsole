@@ -45,7 +45,7 @@
 本方案按 **ESP32-S3-WROOM-1U-N16R8（8MB Octal PSRAM + 16MB Flash）** 设计。项目内已有实际 PCB：`Gerber_PCB1_2026-10-27/`；**引脚与连接以该文件夹的数据文件（Gerber / `FlyingProbeTesting.json`）为准**，`硬件设计参考图.png` 只作辅助参考。完整核对见 [05-PCB核对与改板建议.md](05-PCB核对与改板建议.md)。
 
 - [x] 模组：`ESP32-S3-WROOM-1U-N16R8`，16MB Flash / 8MB Octal PSRAM
-- [x] 屏幕：ST7789 240×280 SPI（1.69 寸）
+- [x] 屏幕：ST7789 240×240 SPI（1.69 寸）
 - [x] 音频：MSM261 数字麦克风 + MAX98357 数字功放
 - [x] 传感器：LSM6DS3TR-C 六轴 IMU
 - [x] 存储：microSD（SPI3）

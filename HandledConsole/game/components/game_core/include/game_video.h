@@ -10,7 +10,7 @@ extern "C" {
 
 #define GAME_VIDEO_WIDTH  240
 #define GAME_VIDEO_HEIGHT 240
-#define GAME_VIDEO_Y      20
+#define GAME_VIDEO_Y      0
 
 esp_err_t game_video_init(void);
 void game_video_deinit(void);
@@ -18,7 +18,7 @@ void game_video_deinit(void);
 uint16_t *game_video_framebuffer(void);
 void game_video_clear(uint16_t color);
 
-/* Present a 240x240 RGB565 little-endian frame at y=20. */
+/* Present a 240x240 RGB565 little-endian frame at y=0. */
 esp_err_t game_video_present(const uint16_t *framebuffer);
 
 #ifdef __cplusplus

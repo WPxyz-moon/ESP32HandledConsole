@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 #define BSP_DISPLAY_WIDTH  240
-#define BSP_DISPLAY_HEIGHT 280
+#define BSP_DISPLAY_HEIGHT 240
 
 typedef struct {
     uint32_t flush_count;

@@ -250,7 +250,7 @@ void ui_download_show(void)
     lv_obj_set_width(pg->status_lbl, 200);
     lv_obj_align(pg->status_lbl, LV_ALIGN_TOP_LEFT, 22, UI_STATUS_BAR_H + 104);
 
-    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 126, 122);
+    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 126, 86);
 
     pg->start_btn = ui_btn_create(list, "开始下载");
     lv_obj_set_size(pg->start_btn, 200, 34);

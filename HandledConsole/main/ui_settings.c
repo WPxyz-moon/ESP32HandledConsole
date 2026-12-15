@@ -46,7 +46,7 @@ void ui_settings_show(void)
     ui_status_bar_create(scr);
     ui_title_create(scr, "设置");
 
-    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 40, 200);
+    lv_obj_t *list = ui_list_create(scr, UI_STATUS_BAR_H + 40, 168);
 
     for (size_t i = 0; i < sizeof(s_items) / sizeof(s_items[0]); i++) {
         lv_obj_t *btn = ui_btn_create(list, s_items[i].label);

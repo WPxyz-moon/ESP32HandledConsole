@@ -40,7 +40,7 @@
 <text x="750" y="610" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="11" font-weight="normal" fill="#bfdbfe" text-anchor="middle" opacity="1.0">DMA 双缓冲 · PSRAM 帧缓冲 · 三固件独立运行</text>
 <rect x="60" y="130" width="230" height="90" rx="10" ry="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
 <text x="175.0" y="154" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" opacity="1.0">ST7789 彩屏</text>
-<text x="175.0" y="176" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" opacity="1.0">240×280 · SPI2 · CS42</text>
+<text x="175.0" y="176" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" opacity="1.0">240×240 · SPI2 · CS42</text>
 <text x="175.0" y="193" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" opacity="1.0">DC43 / BL44 · DMA 双缓冲</text>
 <rect x="60" y="245" width="230" height="95" rx="10" ry="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
 <text x="175.0" y="269" font-family="Microsoft YaHei, Segoe UI, PingFang SC, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" opacity="1.0">8 键输入</text>

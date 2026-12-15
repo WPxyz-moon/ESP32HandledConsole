@@ -24,6 +24,14 @@
 
 #define BSP_DISPLAY_BOUNCE_SIZE (16 * 1024)
 #define BSP_DISPLAY_DMA_TIMEOUT_MS 1000
+#ifdef BSP_DISPLAY_ILI9341
+/* Wokwi's ILI9341 model is more reliable below its 40MHz datasheet limit. */
+#define BSP_DISPLAY_PCLK_HZ (20 * 1000 * 1000)
+#define BSP_DISPLAY_TRANS_QUEUE 4
+#else
+#define BSP_DISPLAY_PCLK_HZ BSP_LCD_PIXEL_CLOCK_HZ
+#define BSP_DISPLAY_TRANS_QUEUE 10
+#endif
 #define BSP_DISPLAY_BACKLIGHT_CHANNEL LEDC_CHANNEL_0
 #define BSP_DISPLAY_BACKLIGHT_TIMER LEDC_TIMER_0
 
@@ -94,8 +102,8 @@ static esp_err_t panel_init(void)
         .cs_gpio_num = BSP_LCD_CS,
         .dc_gpio_num = BSP_LCD_DC,
         .spi_mode = 0,
-        .pclk_hz = BSP_LCD_PIXEL_CLOCK_HZ,
-        .trans_queue_depth = 10,
+        .pclk_hz = BSP_DISPLAY_PCLK_HZ,
+        .trans_queue_depth = BSP_DISPLAY_TRANS_QUEUE,
         .on_color_trans_done = on_color_trans_done,
         .user_ctx = NULL,
         .lcd_cmd_bits = 8,

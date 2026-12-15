@@ -12,8 +12,9 @@
 
 #define TAG "ui_core"
 
-/* Two partial draw buffers in internal RAM (docs/06 §6.2 / §7). */
-#define UI_BUF_LINES  40
+/* Two partial draw buffers in internal RAM. 32 lines = 15,360 bytes, which
+ * fits in one 16KB DMA bounce buffer (one SPI transaction per flush). */
+#define UI_BUF_LINES  32
 #define UI_TASK_STACK 12288
 #define UI_TASK_PRIO  4
 
