@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "author": "ESP32 Handled Console",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "left": 0,
+      "top": 0,
+      "attrs": {
+        "flashSize": "16",
+        "psramSize": "8",
+        "psramType": "octal",
+        "serialInterface": "USB_SERIAL_JTAG"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd1",
+      "left": 360,
+      "top": -80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_up",
+      "left": 200,
+      "top": 520,
+      "attrs": { "color": "blue", "label": "UP" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_down",
+      "left": 200,
+      "top": 620,
+      "attrs": { "color": "blue", "label": "DOWN" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_left",
+      "left": 120,
+      "top": 570,
+      "attrs": { "color": "blue", "label": "LEFT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_right",
+      "left": 280,
+      "top": 570,
+      "attrs": { "color": "blue", "label": "RIGHT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_a",
+      "left": 420,
+      "top": 540,
+      "attrs": { "color": "green", "label": "A" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_b",
+      "left": 420,
+      "top": 640,
+      "attrs": { "color": "red", "label": "B" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_start",
+      "left": 560,
+      "top": 570,
+      "attrs": { "color": "yellow", "label": "START" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_ctrl",
+      "left": 680,
+      "top": 570,
+      "attrs": { "color": "blue", "label": "CTRL" }
+    }
+  ],
+  "connections": [
+    ["lcd1:VCC", "esp:3V3", "red", []],
+    ["lcd1:GND", "esp:GND.1", "black", []],
+    ["lcd1:CS", "esp:42", "green", []],
+    ["lcd1:RST", "esp:13", "green", []],
+    ["lcd1:D/C", "esp:TX", "green", []],
+    ["lcd1:MOSI", "esp:14", "green", []],
+    ["lcd1:SCK", "esp:21", "green", []],
+    ["lcd1:LED", "esp:RX", "yellow", []],
+
+    ["btn_up:1.l", "esp:16", "green", []],
+    ["btn_up:2.l", "esp:GND.1", "black", []],
+    ["btn_down:1.l", "esp:15", "green", []],
+    ["btn_down:2.l", "esp:GND.1", "black", []],
+    ["btn_left:1.l", "esp:17", "green", []],
+    ["btn_left:2.l", "esp:GND.1", "black", []],
+    ["btn_right:1.l", "esp:7", "green", []],
+    ["btn_right:2.l", "esp:GND.1", "black", []],
+    ["btn_a:1.l", "esp:4", "green", []],
+    ["btn_a:2.l", "esp:GND.1", "black", []],
+    ["btn_b:1.l", "esp:5", "green", []],
+    ["btn_b:2.l", "esp:GND.1", "black", []],
+    ["btn_start:1.l", "esp:6", "green", []],
+    ["btn_start:2.l", "esp:GND.1", "black", []],
+    ["btn_ctrl:1.l", "esp:8", "green", []],
+    ["btn_ctrl:2.l", "esp:GND.1", "black", []]
+  ],
+  "serialMonitor": { "display": "terminal", "convertEol": true }
+}
