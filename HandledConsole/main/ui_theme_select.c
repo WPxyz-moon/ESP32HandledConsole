@@ -73,5 +73,9 @@ void ui_theme_select_show(void)
     lv_group_add_obj(ui_nav_group(), back);
 
     ui_screen_load(scr);
+    /* Focus the new screen's object immediately; the old screen is deleted
+     * asynchronously, so its focused object would otherwise still receive
+     * key events during the transition. */
+    lv_group_focus_obj(back);
     ESP_LOGI(TAG, "theme select shown: %s", ui_theme_name(ui_theme_get()));
 }
