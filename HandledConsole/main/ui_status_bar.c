@@ -27,6 +27,10 @@ typedef struct {
     lv_timer_t *timer;
 } status_bar_t;
 
+/* Only one factory screen is active at a time; the active bar can refresh
+ * its theme colors in place (used by the theme preview page). */
+static status_bar_t *s_active;
+
 static lv_obj_t *make_dot(lv_obj_t *parent, lv_color_t color)
 {
     lv_obj_t *dot = lv_obj_create(parent);
@@ -108,6 +112,9 @@ static void bar_delete_cb(lv_event_t *e)
         lv_timer_del(sb->timer);
         sb->timer = NULL;
     }
+    if (s_active == sb) {
+        s_active = NULL;
+    }
     lv_mem_free(sb);
 }
 
@@ -147,5 +154,18 @@ void ui_status_bar_create(lv_obj_t *parent)
     lv_obj_add_event_cb(sb->box, bar_delete_cb, LV_EVENT_DELETE, sb);
 
     sb->timer = lv_timer_create(bar_timer_cb, 1000, sb);
+    s_active = sb;
     bar_update(sb);
+}
+
+void ui_status_bar_refresh_theme(void)
+{
+    status_bar_t *sb = s_active;
+    if (sb == NULL) {
+        return;
+    }
+    lv_obj_set_style_bg_color(sb->box, ui_theme_bg(), 0);
+    lv_obj_set_style_border_color(sb->box, ui_theme_accent(), 0);
+    lv_obj_set_style_text_color(sb->wifi_lbl, ui_theme_text(), 0);
+    lv_obj_set_style_text_color(sb->sd_lbl, ui_theme_text(), 0);
 }

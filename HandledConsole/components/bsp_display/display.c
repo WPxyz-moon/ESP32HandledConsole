@@ -129,7 +129,11 @@ static esp_err_t panel_init(void)
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
 
-#ifndef BSP_DISPLAY_ILI9341
+#ifdef BSP_DISPLAY_ILI9341
+    /* Match the official Wokwi ILI9341 demo orientation. */
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_mirror(s_panel, true, false),
+                        TAG, "mirror");
+#else
 #if BSP_LCD_INVERT_COLOR
     ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel, true), TAG, "invert");
 #endif

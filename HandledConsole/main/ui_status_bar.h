@@ -17,6 +17,9 @@ extern "C" {
  */
 void ui_status_bar_create(lv_obj_t *parent);
 
+/* Re-apply the current theme colors to the active status bar in place. */
+void ui_status_bar_refresh_theme(void);
+
 #ifdef __cplusplus
 }
 #endif
