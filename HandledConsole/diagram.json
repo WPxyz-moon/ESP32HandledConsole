@@ -84,7 +84,7 @@
     ["lcd1:GND", "esp:GND.1", "black", []],
     ["lcd1:CS", "esp:42", "green", []],
     ["lcd1:RST", "esp:13", "green", []],
-    ["lcd1:D/C", "esp:TX", "green", []],
+    ["lcd1:D/C", "esp:47", "green", []],
     ["lcd1:MOSI", "esp:14", "green", []],
     ["lcd1:SCK", "esp:21", "green", []],
     ["lcd1:LED", "esp:RX", "yellow", []],

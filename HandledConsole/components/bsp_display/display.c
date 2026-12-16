@@ -89,12 +89,20 @@ static esp_err_t backlight_init(void)
     return ledc_channel_config(&channel);
 }
 
+#ifdef BSP_DISPLAY_ILI9341
+/* In Wokwi the board's TX/RX (GPIO43/44) pins stay tied to the UART/serial
+ * monitor model; put ILI9341 D/C on an ordinary GPIO instead. */
+#define BSP_DISPLAY_DC_GPIO 47
+#else
+#define BSP_DISPLAY_DC_GPIO BSP_LCD_DC
+#endif
+
 static esp_err_t dc_gpio_prepare(void)
 {
     /* GPIO43 defaults to UART0 TXD; explicitly reset its mux to GPIO before
      * handing it to the esp_lcd SPI IO driver. */
     gpio_config_t cfg = {
-        .pin_bit_mask = 1ULL << BSP_LCD_DC,
+        .pin_bit_mask = 1ULL << BSP_DISPLAY_DC_GPIO,
         .mode = GPIO_MODE_INPUT_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -216,7 +224,7 @@ static esp_err_t panel_init(void)
 
     esp_lcd_panel_io_spi_config_t io_config = {
         .cs_gpio_num = BSP_LCD_CS,
-        .dc_gpio_num = BSP_LCD_DC,
+        .dc_gpio_num = BSP_DISPLAY_DC_GPIO,
         .spi_mode = 0,
         .pclk_hz = BSP_DISPLAY_PCLK_HZ,
         .trans_queue_depth = BSP_DISPLAY_TRANS_QUEUE,
