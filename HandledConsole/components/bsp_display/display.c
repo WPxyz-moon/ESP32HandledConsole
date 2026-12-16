@@ -89,6 +89,59 @@ static esp_err_t backlight_init(void)
     return ledc_channel_config(&channel);
 }
 
+#ifndef BSP_DISPLAY_ILI9341
+/* Bring up the ST7789 with datasheet timing: the IDF esp_lcd_panel_init()
+ * helper only waits 100ms after SLPOUT, while ST7789 requires 120ms before
+ * the following MADCTL/COLMOD/RAMCTRL commands. */
+static esp_err_t st7789_hw_init(void)
+{
+    const uint8_t madctl = BSP_LCD_RGB_ORDER_BGR ? 0x08 : 0x00;
+    const uint8_t colmod = 0x55;          /* 16-bit RGB565 */
+    const uint8_t ramctrl[2] = { 0x00, 0xF0 }; /* big-endian RGB565 */
+
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
+    vTaskDelay(pdMS_TO_TICKS(120));
+
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x11, NULL, 0),
+                        TAG, "sleep out");
+    vTaskDelay(pdMS_TO_TICKS(120));
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1),
+                        TAG, "madctl");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x3A, &colmod, 1),
+                        TAG, "colmod");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0xB0, ramctrl, 2),
+                        TAG, "ramctrl");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x13, NULL, 0),
+                        TAG, "normal mode");
+    vTaskDelay(pdMS_TO_TICKS(20));
+    return ESP_OK;
+}
+
+static esp_err_t panel_clear_black(void)
+{
+    memset(s_bounce[0], 0, s_bounce_size);
+    const int row_bytes = BSP_DISPLAY_WIDTH * (int)sizeof(uint16_t);
+    const int rows_per_chunk = (int)(s_bounce_size / row_bytes);
+    for (int y = 0; y < BSP_DISPLAY_HEIGHT; y += rows_per_chunk) {
+        int rows = BSP_DISPLAY_HEIGHT - y;
+        if (rows > rows_per_chunk) {
+            rows = rows_per_chunk;
+        }
+        xSemaphoreTake(s_dma_done, 0);
+        esp_err_t err = esp_lcd_panel_draw_bitmap(
+            s_panel, 0, y, BSP_DISPLAY_WIDTH, y + rows, s_bounce[0]);
+        if (err != ESP_OK) {
+            return err;
+        }
+        if (xSemaphoreTake(s_dma_done,
+                           pdMS_TO_TICKS(BSP_DISPLAY_DMA_TIMEOUT_MS)) != pdTRUE) {
+            return ESP_ERR_TIMEOUT;
+        }
+    }
+    return ESP_OK;
+}
+#endif
+
 static esp_err_t panel_init(void)
 {
     spi_bus_config_t buscfg = {
@@ -139,12 +192,14 @@ static esp_err_t panel_init(void)
                         TAG, "ST7789 panel");
 #endif
 
+#ifdef BSP_DISPLAY_ILI9341
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
-    /* ST7789 requires >=120ms recovery after the reset rising edge before
-     * SLPOUT; the IDF reset helper only holds RESX high for 10ms. */
     vTaskDelay(pdMS_TO_TICKS(120));
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
     vTaskDelay(pdMS_TO_TICKS(20));
+#else
+    ESP_RETURN_ON_ERROR(st7789_hw_init(), TAG, "panel init");
+#endif
 
 #ifdef BSP_DISPLAY_ILI9341
     /* Match the official Wokwi ILI9341 demo orientation. */
@@ -227,6 +282,12 @@ esp_err_t bsp_display_init(void)
 
     s_bounce_index = 0;
     s_inited = true;
+#ifndef BSP_DISPLAY_ILI9341
+    err = panel_clear_black();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "initial screen clear failed: %s", esp_err_to_name(err));
+    }
+#endif
     ESP_LOGI(TAG, "%s %dx%d ready",
 #ifdef BSP_DISPLAY_ILI9341
              "ILI9341",
