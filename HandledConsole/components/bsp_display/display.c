@@ -174,7 +174,9 @@ static esp_err_t st7789_hw_init(void)
 
 static esp_err_t panel_clear_black(void)
 {
-    memset(s_bounce[0], 0, s_bounce_size);
+    /* With INVON enabled, zero RGB565 is displayed as white; send 0xFFFF so
+     * the panel is visually cleared to black before the first UI frame. */
+    memset(s_bounce[0], BSP_LCD_INVERT_COLOR ? 0xFF : 0x00, s_bounce_size);
     const int row_bytes = BSP_DISPLAY_WIDTH * (int)sizeof(uint16_t);
     const int rows_per_chunk = (int)(s_bounce_size / row_bytes);
     for (int y = 0; y < BSP_DISPLAY_HEIGHT; y += rows_per_chunk) {
