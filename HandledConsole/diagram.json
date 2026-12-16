@@ -20,7 +20,7 @@
       "id": "lcd1",
       "left": 360,
       "top": -80,
-      "attrs": { "width": "240", "height": "320" }
+      "attrs": {}
     },
     {
       "type": "wokwi-pushbutton",
