@@ -89,6 +89,20 @@ static esp_err_t backlight_init(void)
     return ledc_channel_config(&channel);
 }
 
+static esp_err_t dc_gpio_prepare(void)
+{
+    /* GPIO43 defaults to UART0 TXD; explicitly reset its mux to GPIO before
+     * handing it to the esp_lcd SPI IO driver. */
+    gpio_config_t cfg = {
+        .pin_bit_mask = 1ULL << BSP_LCD_DC,
+        .mode = GPIO_MODE_INPUT_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    return gpio_config(&cfg);
+}
+
 #ifndef BSP_DISPLAY_ILI9341
 /* Bring up the ST7789 with datasheet timing: the IDF esp_lcd_panel_init()
  * helper only waits 100ms after SLPOUT, while ST7789 requires 120ms before
@@ -98,21 +112,62 @@ static esp_err_t st7789_hw_init(void)
     const uint8_t madctl = BSP_LCD_RGB_ORDER_BGR ? 0x08 : 0x00;
     const uint8_t colmod = 0x55;          /* 16-bit RGB565 */
     const uint8_t ramctrl[2] = { 0x00, 0xF0 }; /* big-endian RGB565 */
+    const uint8_t porch[5] = { 0x0C, 0x0C, 0x00, 0x33, 0x33 };
+    const uint8_t gate[1] = { 0x35 };
+    const uint8_t vcoms[1] = { 0x19 };
+    const uint8_t lcm[1] = { 0x2C };
+    const uint8_t vdv_vrh[1] = { 0x01 };
+    const uint8_t vrhs[1] = { 0x12 };
+    const uint8_t vdvs[1] = { 0x20 };
+    const uint8_t frctrl[1] = { 0x0F };
+    const uint8_t pwctrl[2] = { 0xA4, 0xA1 };
+    const uint8_t gamma_pos[14] = {
+        0xD0, 0x04, 0x0D, 0x11, 0x13, 0x2B, 0x3F,
+        0x54, 0x4C, 0x18, 0x0D, 0x0B, 0x1F, 0x23,
+    };
+    const uint8_t gamma_neg[14] = {
+        0xD0, 0x04, 0x0C, 0x11, 0x13, 0x2C, 0x3F,
+        0x44, 0x51, 0x2F, 0x1F, 0x1F, 0x20, 0x23,
+    };
 
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
     vTaskDelay(pdMS_TO_TICKS(120));
 
+    /* Software reset as well, in case the RESX pad is not wired/working. */
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x01, NULL, 0),
+                        TAG, "sw reset");
+    vTaskDelay(pdMS_TO_TICKS(120));
     ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x11, NULL, 0),
                         TAG, "sleep out");
     vTaskDelay(pdMS_TO_TICKS(120));
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x36, &madctl, 1),
-                        TAG, "madctl");
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x3A, &colmod, 1),
-                        TAG, "colmod");
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0xB0, ramctrl, 2),
-                        TAG, "ramctrl");
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(s_io, 0x13, NULL, 0),
-                        TAG, "normal mode");
+
+    const struct {
+        uint8_t cmd;
+        const uint8_t *data;
+        uint8_t len;
+    } init_cmds[] = {
+        { 0x36, &madctl, 1 },
+        { 0x3A, &colmod, 1 },
+        { 0xB2, porch, sizeof(porch) },
+        { 0xB7, gate, sizeof(gate) },
+        { 0xBB, vcoms, sizeof(vcoms) },
+        { 0xC0, lcm, sizeof(lcm) },
+        { 0xC2, vdv_vrh, sizeof(vdv_vrh) },
+        { 0xC3, vrhs, sizeof(vrhs) },
+        { 0xC4, vdvs, sizeof(vdvs) },
+        { 0xC6, frctrl, sizeof(frctrl) },
+        { 0xD0, pwctrl, sizeof(pwctrl) },
+        { 0xE0, gamma_pos, sizeof(gamma_pos) },
+        { 0xE1, gamma_neg, sizeof(gamma_neg) },
+        { 0xB0, ramctrl, sizeof(ramctrl) },
+        { 0x13, NULL, 0 },
+    };
+    for (size_t i = 0; i < sizeof(init_cmds) / sizeof(init_cmds[0]); ++i) {
+        ESP_RETURN_ON_ERROR(
+            esp_lcd_panel_io_tx_param(s_io, init_cmds[i].cmd,
+                                      init_cmds[i].data, init_cmds[i].len),
+            TAG, "init cmd 0x%02x", init_cmds[i].cmd);
+    }
     vTaskDelay(pdMS_TO_TICKS(20));
     return ESP_OK;
 }
@@ -155,6 +210,7 @@ static esp_err_t panel_init(void)
     ESP_RETURN_ON_ERROR(spi_bus_initialize(SPI2_HOST, &buscfg, BSP_DISPLAY_SPI_DMA),
                         TAG, "LCD SPI bus");
     s_spi_bus_inited = true;
+    ESP_RETURN_ON_ERROR(dc_gpio_prepare(), TAG, "LCD DC gpio");
 
     esp_lcd_panel_io_spi_config_t io_config = {
         .cs_gpio_num = BSP_LCD_CS,

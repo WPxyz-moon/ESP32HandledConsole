@@ -65,9 +65,9 @@
 #define BSP_BOOT           0
 
 /* LCD tuning. Change these only after checking the actual panel. */
-/* 20MHz for bring-up on the 1.69" ST7789 module; 40MHz can be tried after
- * verifying signal integrity on the real PCB/wiring. */
-#define BSP_LCD_PIXEL_CLOCK_HZ   (20 * 1000 * 1000)
+/* 10MHz for bring-up on the 1.69" ST7789 module; raise after verifying
+ * signal integrity on the real PCB/wiring (40MHz max planned). */
+#define BSP_LCD_PIXEL_CLOCK_HZ   (10 * 1000 * 1000)
 #define BSP_LCD_BACKLIGHT_PWM_HZ 5000
 #define BSP_LCD_INVERT_COLOR     1
 #define BSP_LCD_MIRROR_X         0
