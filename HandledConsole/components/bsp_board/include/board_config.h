@@ -22,9 +22,11 @@
 #define BSP_LCD_BL         44
 #define BSP_LCD_WIDTH      240
 #define BSP_LCD_HEIGHT     240
-/* 240x240 visible window inside the ST7789's 240x320 GRAM. If the panel is
- * top-aligned instead of centered, change this to 0. */
-#define BSP_LCD_Y_OFFSET   80
+/* 240x240 visible window inside the ST7789's 240x320 GRAM. The RAM offset
+ * depends on MADCTL: with the default orientation (MX=MY=MV=0, see below)
+ * the visible 240 rows start at GRAM row 0. Only when rotating 180 degrees
+ * (BSP_LCD_MIRROR_X=1 and BSP_LCD_MIRROR_Y=1) the 80-row offset applies. */
+#define BSP_LCD_Y_OFFSET   0
 
 /* microSD - SPI3, no card-detect signal */
 #define BSP_SD_CS          38
@@ -63,13 +65,16 @@
 #define BSP_BOOT           0
 
 /* LCD tuning. Change these only after checking the actual panel. */
-#define BSP_LCD_PIXEL_CLOCK_HZ   (40 * 1000 * 1000)
+/* 20MHz for bring-up on the 1.69" ST7789 module; 40MHz can be tried after
+ * verifying signal integrity on the real PCB/wiring. */
+#define BSP_LCD_PIXEL_CLOCK_HZ   (20 * 1000 * 1000)
 #define BSP_LCD_BACKLIGHT_PWM_HZ 5000
 #define BSP_LCD_INVERT_COLOR     1
 #define BSP_LCD_MIRROR_X         0
 #define BSP_LCD_MIRROR_Y         0
 #define BSP_LCD_SWAP_XY          0
-#define BSP_LCD_RGB_ORDER_BGR    0
+/* The 1.69" 240x240 IPS modules are BGR-ordered (MADCTL BGR bit = 1). */
+#define BSP_LCD_RGB_ORDER_BGR    1
 /* Input buffers use little-endian RGB565; the driver swaps bytes for ST7789. */
 #define BSP_DISPLAY_SWAP_BYTES   1
 

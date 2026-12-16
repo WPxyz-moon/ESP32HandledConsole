@@ -10,9 +10,8 @@
 
 #define TAG "ai_ui"
 
-/* Built-in 16px CJK font (CONFIG_LV_FONT_SIMSUN_16_CJK). It also carries
- * ASCII, so it is used for every label on this screen. */
-#define AI_FONT (&lv_font_simsun_16_cjk)
+/* Project CJK subset font shared with the factory UI (ASCII + all UI glyphs). */
+#define AI_FONT (&ui_font_cjk_16)
 
 /* Dark palette (docs/09 §5.2 / §13.5). */
 #define C_BG         lv_color_hex(0x101418)

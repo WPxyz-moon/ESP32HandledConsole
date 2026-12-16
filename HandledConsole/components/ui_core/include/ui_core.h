@@ -7,6 +7,11 @@
 extern "C" {
 #endif
 
+/* 16px CJK font subset containing every glyph used by the factory and AI UI.
+ * LVGL's built-in simsun subset lacks many simplified Chinese characters
+ * (游/戏/设/离/线/无/卡/确/认/网/络...), which rendered as tofu boxes. */
+LV_FONT_DECLARE(ui_font_cjk_16)
+
 /*
  * LVGL adapter layer (framework layer, per docs/06 §8).
  *

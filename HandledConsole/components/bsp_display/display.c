@@ -25,12 +25,17 @@
 #define BSP_DISPLAY_BOUNCE_SIZE (16 * 1024)
 #define BSP_DISPLAY_DMA_TIMEOUT_MS 1000
 #ifdef BSP_DISPLAY_ILI9341
-/* Wokwi's ILI9341 model is more reliable below its 40MHz datasheet limit. */
-#define BSP_DISPLAY_PCLK_HZ (20 * 1000 * 1000)
-#define BSP_DISPLAY_TRANS_QUEUE 4
+/* Wokwi's ESP32-S3 GDMA/SPI-DMA model corrupts large display transfers, so
+ * the simulation build uses CPU FIFO transfers (64-byte SPI transactions). */
+#define BSP_DISPLAY_PCLK_HZ (10 * 1000 * 1000)
+#define BSP_DISPLAY_TRANS_QUEUE 10
+#define BSP_DISPLAY_SPI_DMA SPI_DMA_DISABLED
+#define BSP_DISPLAY_SPI_MAX_TRANSFER 64
 #else
 #define BSP_DISPLAY_PCLK_HZ BSP_LCD_PIXEL_CLOCK_HZ
 #define BSP_DISPLAY_TRANS_QUEUE 10
+#define BSP_DISPLAY_SPI_DMA SPI_DMA_CH_AUTO
+#define BSP_DISPLAY_SPI_MAX_TRANSFER BSP_DISPLAY_BOUNCE_SIZE
 #endif
 #define BSP_DISPLAY_BACKLIGHT_CHANNEL LEDC_CHANNEL_0
 #define BSP_DISPLAY_BACKLIGHT_TIMER LEDC_TIMER_0
@@ -92,9 +97,9 @@ static esp_err_t panel_init(void)
         .sclk_io_num = BSP_LCD_SCK,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
-        .max_transfer_sz = BSP_DISPLAY_BOUNCE_SIZE,
+        .max_transfer_sz = BSP_DISPLAY_SPI_MAX_TRANSFER,
     };
-    ESP_RETURN_ON_ERROR(spi_bus_initialize(SPI2_HOST, &buscfg, SPI_DMA_CH_AUTO),
+    ESP_RETURN_ON_ERROR(spi_bus_initialize(SPI2_HOST, &buscfg, BSP_DISPLAY_SPI_DMA),
                         TAG, "LCD SPI bus");
     s_spi_bus_inited = true;
 
@@ -135,7 +140,11 @@ static esp_err_t panel_init(void)
 #endif
 
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
+    /* ST7789 requires >=120ms recovery after the reset rising edge before
+     * SLPOUT; the IDF reset helper only holds RESX high for 10ms. */
+    vTaskDelay(pdMS_TO_TICKS(120));
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
+    vTaskDelay(pdMS_TO_TICKS(20));
 
 #ifdef BSP_DISPLAY_ILI9341
     /* Match the official Wokwi ILI9341 demo orientation. */

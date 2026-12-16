@@ -2,10 +2,12 @@
 
 #include "lvgl.h"
 
+LV_FONT_DECLARE(ui_font_cjk_16)
+
 /* Shared fonts */
 #define UI_FONT_TEXT  (&lv_font_montserrat_14)
 #define UI_FONT_TITLE (&lv_font_montserrat_20)
-#define UI_FONT_CN    (&lv_font_simsun_16_cjk)
+#define UI_FONT_CN    (&ui_font_cjk_16)
 
 #ifdef __cplusplus
 extern "C" {
